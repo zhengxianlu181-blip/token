@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>思必驰 Harness 任务积分公式｜实时演示</title>
+<style>
+:root{
+  --ink:#1f3447;--muted:#687987;--line:#d9e1e7;--soft:#f5f8fa;
+  --blue:#315f7d;--blue2:#eaf1f6;--teal:#237b68;--tealbg:#eaf5f1;
+  --amber:#94651d;--amberbg:#fbf5e9;--red:#a7433e;--redbg:#fbefee;
+  --white:#fff;--shadow:0 2px 10px rgba(28,48,65,.045);
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;line-height:1.55}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 54px}
+header{margin-bottom:20px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--blue);font-weight:700}
+h1{font-size:27px;margin:7px 0 8px;letter-spacing:-.02em}
+.lead{color:var(--muted);font-size:14px;max-width:920px;margin:0}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+.panel h2{font-size:18px;margin:0 0 5px}
+.sub{font-size:13px;color:var(--muted);margin:0 0 15px}
+.formula-card{background:#fff;border:1px solid #cbd8e1;border-left:5px solid var(--blue);border-radius:12px;padding:20px 22px;margin-top:18px}
+.formula-label{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:.08em}
+.formula{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:17px 0 12px;font-family:Georgia,"Times New Roman",serif;font-size:23px;color:#1e3447}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.25}
+.frac .top{padding:0 8px 5px;border-bottom:1.5px solid #30485c}
+.frac .bottom{padding:5px 8px 0}
+.brace{border-left:1.5px solid #30485c;border-right:1.5px solid #30485c;padding:8px 12px;border-radius:5px}
+.formula-note{font-size:13px;color:var(--muted);text-align:center}
+.keyline{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:17px}
+.key{background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:12px}
+.key b{display:block;font-size:14px;margin-bottom:4px}
+.key span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.field{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff;min-width:0}
+.field label{font-size:13px;font-weight:700;display:block;margin-bottom:7px}
+.field input{width:100%;border:1px solid #c5d0d8;border-radius:7px;background:#fffdf5;padding:10px 11px;font-size:18px;color:#20384d;font-weight:650;outline:none}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(49,95,125,.12)}
+.hint{font-size:11px;color:var(--muted);margin-top:7px;min-height:30px}
+.unit{font-weight:400;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:740px}
+th{text-align:left;background:#f2f6f8;color:#425a6c;font-weight:700;padding:10px 9px;border-bottom:1px solid var(--line)}
+td{padding:8px 9px;border-bottom:1px solid #e9eef1;vertical-align:middle}
+td input{width:100%;min-width:88px;border:1px solid #cbd5dc;border-radius:6px;padding:8px;background:#fffdf5;font-size:14px;color:var(--ink)}
+td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
+.smallnote{font-size:12px;color:var(--muted);margin-top:10px}
+.warn{display:none;background:var(--amberbg);border:1px solid #ead7b1;color:#79541c;border-radius:8px;padding:10px 12px;font-size:13px;margin-top:12px}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.result{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+.result .rlabel{font-size:12px;color:var(--muted)}
+.result .value{font-size:25px;font-weight:800;color:var(--ink);margin:5px 0 2px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.result .desc{font-size:11px;color:var(--muted)}
+.result.primary{background:var(--tealbg);border-color:#b8d9cf}
+.result.primary .value{font-size:32px;color:var(--teal)}
+.result.blue{background:var(--blue2);border-color:#c9d9e4}
+.calc-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:15px}
+.flow{border:1px solid var(--line);border-radius:9px;padding:12px;background:#fbfcfd;min-width:0}
+.flow .num{font-size:11px;color:var(--blue);font-weight:800;letter-spacing:.08em}
+.flow b{display:block;font-size:13px;margin:4px 0}
+.flow span{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.substitution{background:#f6f8fa;border:1px solid var(--line);padding:14px;border-radius:9px;font-size:13px;overflow-wrap:anywhere;line-height:1.8}
+.substitution strong{color:var(--blue)}
+.explain-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.explain{border:1px solid var(--line);border-radius:9px;padding:13px}
+.explain b{display:block;font-size:14px;margin-bottom:5px}
+.explain p{font-size:12px;color:var(--muted);margin:0}
+.tag{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;margin-right:5px}
+.up{background:#f9eeee;color:#a34740}.down{background:#edf5f1;color:#27745f}.mixed{background:#eef3f7;color:#496579}
+.impact-table td:last-child{font-weight:700}
+.impact-up{color:var(--red)}.impact-down{color:var(--teal)}
+.purchase{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:stretch}
+.purchase .big{background:var(--blue2);border:1px solid #cad9e4;border-radius:10px;padding:15px}
+.purchase .big strong{font-size:29px;color:var(--blue);display:block}
+.purchase .big small{color:var(--muted)}
+.foot{font-size:11px;color:#7a8994;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:repeat(2,1fr)}.calc-flow{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.wrap{padding:18px 12px 38px}h1{font-size:22px}.panel{padding:15px}.formula{font-size:17px}.grid,.keyline,.explain-grid,.purchase{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr 1fr}.calc-flow{grid-template-columns:1fr 1fr}.result .value{font-size:21px}.result.primary .value{font-size:27px}}
+
+.conversion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:13px}
+.conversion-card{border:1px solid var(--line);border-radius:10px;padding:15px;background:#fff;min-width:0}
+.conversion-card.user{background:#f7fafc;border-color:#d6e1e8}
+.conversion-card.internal{background:#f0f6f3;border-color:#c8ddd3}
+.conversion-kicker{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--blue)}
+.conversion-card.internal .conversion-kicker{color:var(--teal)}
+.conversion-label{font-size:13px;font-weight:700;margin-top:8px;color:#405568}
+.conversion-number{font-size:29px;font-weight:850;letter-spacing:-.03em;color:#243e53;margin:5px 0}
+.conversion-card.internal .conversion-number{color:var(--teal)}
+.conversion-desc{font-size:12px;color:var(--muted);min-height:36px}
+.conversion-equation{margin-top:11px;padding:9px;background:rgba(255,255,255,.75);border-radius:7px;font-size:12px;color:#42596a;overflow-wrap:anywhere}
+.conversion-explain{margin-top:13px;border:1px solid #e6d8b9;background:#fcf8ef;border-radius:9px;padding:14px}
+.conversion-explain>b{font-size:14px;color:#72541f}
+.conversion-explain p{font-size:13px;color:#5d5a50;margin:7px 0 0;line-height:1.75}
+.conversion-diff{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;margin-top:11px;padding-top:10px;border-top:1px solid #eadfc9;font-size:12px;color:#74613d}
+.conversion-diff strong{font-size:19px;color:#795b24}
+.diff-note{grid-column:1/-1;color:#8b7a5a}
+@media(max-width:900px){.conversion-grid{grid-template-columns:1fr 1fr}.conversion-card.internal{grid-column:1/-1}}
+@media(max-width:620px){.conversion-grid{grid-template-columns:1fr}.conversion-card.internal{grid-column:auto}.conversion-number{font-size:26px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">AISPEECH · HARNESS COMMERCIAL MODEL</div>
+  <h1>Harness 任务积分怎么计算？</h1>
+  <p class="lead">这份计算器把模型Token用量、工具调用成本和全部经营参数放进同一条公式。改动任意数字，成本、收费倍率、任务积分、收入和毛利都会同步刷新。</p>
+</header>
+
+<section class="formula-card">
+  <div class="formula-label">唯一核心计费公式</div>
+  <div class="formula">
+    <span>I<sub>任务</sub> =</span>
+    <span class="frac"><span class="top">M × (1 + o)</span><span class="bottom">p × f × (1 − g)</span></span>
+    <span>×</span>
+    <span class="brace">{ <span class="frac"><span class="top">A</span><span class="bottom">1,000,000</span></span> Σ<sub>i</sub>(T<sub>i</sub>P<sub>i</sub>) + Σ<sub>j</sub>(Q<sub>j</sub>C<sub>j</sub>) }</span>
+  </div>
+  <div class="formula-note">最终结果 I任务 = 本次任务应扣积分。所有成本和经营参数共同参与计算。</div>
+  <div class="keyline">
+    <div class="key"><b>右侧大括号：本次任务花了多少钱</b><span>模型Token成本 + 搜索、OCR等工具成本</span></div>
+    <div class="key"><b>左侧分数：每1元成本换算成多少积分</b><span>由实际收入、付费积分占比、毛利目标和运营预留共同决定</span></div>
+    <div class="key"><b>M：统一调节收费力度</b><span>所有任务统一乘以M，不改变供应商实际成本</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>01｜积分和人民币怎么换算？</h2>
+  <p class="sub">这一部分把用户购买时看到的价格，和公司内部核算任务收入时使用的实际收入分开展示。两者有关联，但不是同一个数。</p>
+
+  <div class="purchase">
+    <div class="field">
+      <label>用户支付金额 <span class="unit">（元）</span></label>
+      <input id="payAmount" type="number" min="0" step="1" value="1">
+      <div class="hint">输入用户准备充值的人民币金额。</div>
+    </div>
+    <div class="field">
+      <label>1积分的标称售价 <span class="unit">（元/积分）</span></label>
+      <input id="facePrice" type="number" min="0.0001" step="0.001" value="0.02">
+      <div class="hint">这是用户购买积分时使用的价格。示例：0.02元就是2分钱买1积分。</div>
+    </div>
+    <div class="big">
+      <small>本次充值到账积分</small>
+      <strong id="purchasePoints">50.00积分</strong>
+      <small id="purchaseCalc">1元 ÷ 0.02元/积分 = 50积分</small>
+    </div>
+  </div>
+
+  <div class="conversion-grid">
+    <div class="conversion-card user">
+      <div class="conversion-kicker">用户购买口径</div>
+      <div class="conversion-label">1积分等于多少钱？</div>
+      <div class="conversion-number" id="onePointPrice">¥0.0200</div>
+      <div class="conversion-desc">用户购买1积分，需要支付的人民币金额。</div>
+      <div class="conversion-equation" id="onePointEquation">1积分 × ¥0.0200/积分 = ¥0.0200</div>
+    </div>
+    <div class="conversion-card user">
+      <div class="conversion-kicker">用户购买口径</div>
+      <div class="conversion-label">1元钱能买多少积分？</div>
+      <div class="conversion-number" id="pointsPerYuan">50.00积分</div>
+      <div class="conversion-desc">用1元人民币充值，按当前标称售价可获得的积分。</div>
+      <div class="conversion-equation" id="oneYuanEquation">¥1 ÷ ¥0.0200/积分 = 50积分</div>
+    </div>
+    <div class="conversion-card internal">
+      <div class="conversion-kicker">公司内部收入核算口径</div>
+      <div class="conversion-label">每消耗1积分，公司实际收入</div>
+      <div class="conversion-number" id="actualRevenuePerPoint">¥0.01825</div>
+      <div class="conversion-desc">这个数就是主公式中的 p。用于计算任务扣分，不是用户购买积分的售价。</div>
+      <div class="conversion-equation" id="actualRevenueEquation">p = 每消耗1积分，公司实际确认的收入</div>
+    </div>
+  </div>
+
+  <div class="conversion-explain">
+    <b>为什么会出现两个人民币金额？</b>
+    <p><strong id="faceVsActual">用户买1积分支付¥0.0200；公司内部按每消耗1积分实际收入¥0.01825核算。</strong>标称售价是用户购买时的价格；p是公司考虑折扣、赠送积分及收入分摊后，内部用于任务计费的实际收入。两者不能混用。</p>
+    <div class="conversion-diff">
+      <span>当前实际收入实现比例</span>
+      <strong id="realizationRate">91.25%</strong>
+      <span class="diff-note">计算方式：每积分实际收入 p ÷ 1积分标称售价。该比例随上方 p 或标称售价变化。</span>
+    </div>
+  </div>
+  <div class="smallnote"><strong>请记住：</strong>用户充值时，1元能买多少积分，只按“1元 ÷ 积分标称售价”计算；任务执行时，扣多少积分由上方唯一核心公式计算，公式中的 p 使用公司每积分实际收入。不能拿 p 直接计算用户充值到账积分。</div>
+</section>
+
+<section class="panel">
+  <h2>02｜经营参数：决定同样成本要扣多少积分</h2>
+  <p class="sub">这些参数不是各算各的，而是共同组成公式左侧的收费换算倍率。</p>
+  <div class="grid">
+    <div class="field">
+      <label>p｜每积分实际收入 <span class="unit">（元/积分）</span></label>
+      <input id="p" type="number" min="0.000001" step="0.00001" value="0.01825">
+      <div class="hint">公司每消耗1积分，实际能确认多少收入。收入越高，同样成本所需扣分越少。</div>
+    </div>
+    <div class="field">
+      <label>f｜付费积分占比 <span class="unit">（0–1）</span></label>
+      <input id="f" type="number" min="0.0001" max="1" step="0.01" value="1">
+      <div class="hint">本次消耗积分中，付费积分所占比例。比例越低，代表同样扣分对应的付费收入越少。</div>
+    </div>
+    <div class="field">
+      <label>g｜目标毛利率 <span class="unit">（%）</span></label>
+      <input id="g" type="number" min="0" max="99.99" step="1" value="60">
+      <div class="hint">公司希望任务收入扣除直接成本和运营预留后，剩下的毛利比例。目标越高，任务需要扣更多积分。</div>
+    </div>
+    <div class="field">
+      <label>o｜运营附加率 <span class="unit">（%）</span></label>
+      <input id="o" type="number" min="0" step="1" value="20">
+      <div class="hint">在模型和工具直接成本之外，额外预留的运营成本比例。比例越高，任务扣分越多。</div>
+    </div>
+    <div class="field">
+      <label>A｜模型采购成本倍率 <span class="unit">（倍）</span></label>
+      <input id="A" type="number" min="0.0001" step="0.05" value="1">
+      <div class="hint">只调整模型Token采购成本。A=1表示按供应商报价；A=1.2表示模型成本增加20%。不乘到工具成本。</div>
+    </div>
+    <div class="field">
+      <label>M｜全局收费系数 <span class="unit">（倍）</span></label>
+      <input id="M" type="number" min="0.0001" step="0.05" value="1">
+      <div class="hint">对整项任务统一调价。M=1为标准；M=1.1表示同样任务整体多扣10%。</div>
+    </div>
+  </div>
+  <div class="warn" id="paramWarning"></div>
+</section>
+
+<section class="panel">
+  <h2>03｜模型Token用量：输入、缓存输入、输出分别计算</h2>
+  <p class="sub">填写本次任务实际累计用量，以及供应商对应单价。单价单位统一为“元/百万Token”。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>模型</th><th>Token类型</th><th>本次Token数量</th><th>单价（元/百万Token）</th><th>本项成本</th></tr></thead>
+      <tbody>
+        <tr><td>Flash</td><td>未缓存输入</td><td><input id="flashInT" type="number" min="0" step="100" value="10000"></td><td><input id="flashInP" type="number" min="0" step="0.1" value="2"></td><td class="cost" id="flashInC">¥0.0200</td></tr>
+        <tr><td>Flash</td><td>缓存命中输入</td><td><input id="flashCacheT" type="number" min="0" step="100" value="0"></td><td><input id="flashCacheP" type="number" min="0" step="0.1" value="0"></td><td class="cost" id="flashCacheC">¥0.0000</td></tr>
+        <tr><td>Flash</td><td>输出</td><td><input id="flashOutT" type="number" min="0" step="100" value="2000"></td><td><input id="flashOutP" type="number" min="0" step="0.1" value="8"></td><td class="cost" id="flashOutC">¥0.0160</td></tr>
+        <tr><td>Pro</td><td>未缓存输入</td><td><input id="proInT" type="number" min="0" step="100" value="0"></td><td><input id="proInP" type="number" min="0" step="0.1" value="0"></td><td class="cost" id="proInC">¥0.0000</td></tr>
+        <tr><td>Pro</td><td>缓存命中输入</td><td><input id="proCacheT" type="number" min="0" step="100" value="0"></td><td><input id="proCacheP" type="number" min="0" step="0.1" value="0"></td><td class="cost" id="proCacheC">¥0.0000</td></tr>
+        <tr><td>Pro</td><td>输出</td><td><input id="proOutT" type="number" min="0" step="100" value="0"></td><td><input id="proOutP" type="number" min="0" step="0.1" value="0"></td><td class="cost" id="proOutC">¥0.0000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="smallnote">每一行成本 = Token数量 × 对应单价 ÷ 1,000,000。一次任务发生多轮模型调用时，应先累计各轮Token数量再填入。Pro和缓存价格请按已确认的供应商报价填写。</div>
+  <div class="warn" id="tokenWarning"></div>
+</section>
+
+<section class="panel">
+  <h2>04｜工具调用：按真实使用量计算</h2>
+  <p class="sub">工具不乘模型采购倍率A，但工具成本会和模型成本一起进入总公式，并共同受到运营附加率、毛利率和全局收费系数影响。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>工具</th><th>本次使用量</th><th>单价（元/次、页或单位）</th><th>本项成本</th></tr></thead>
+      <tbody>
+        <tr><td>Search 搜索</td><td><input id="searchQ" type="number" min="0" step="1" value="0"></td><td><input id="searchP" type="number" min="0" step="0.001" value="0"></td><td class="cost" id="searchC">¥0.0000</td></tr>
+        <tr><td>Fetch 网页读取</td><td><input id="fetchQ" type="number" min="0" step="1" value="0"></td><td><input id="fetchP" type="number" min="0" step="0.001" value="0"></td><td class="cost" id="fetchC">¥0.0000</td></tr>
+        <tr><td>OCR 文字识别</td><td><input id="ocrQ" type="number" min="0" step="1" value="0"></td><td><input id="ocrP" type="number" min="0" step="0.001" value="0"></td><td class="cost" id="ocrC">¥0.0000</td></tr>
+        <tr><td>ASR 语音识别</td><td><input id="asrQ" type="number" min="0" step="1" value="0"></td><td><input id="asrP" type="number" min="0" step="0.001" value="0"></td><td class="cost" id="asrC">¥0.0000</td></tr>
+        <tr><td>TTS 语音合成</td><td><input id="ttsQ" type="number" min="0" step="1" value="0"></td><td><input id="ttsP" type="number" min="0" step="0.001" value="0"></td><td class="cost" id="ttsC">¥0.0000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="smallnote">工具成本 = 使用量 × 工具单价。当前按此前讨论暂不计云端运行费用；如果后续纳入，可作为新的工具/资源成本行加入同一公式。</div>
+  <div class="warn" id="toolWarning"></div>
+</section>
+
+<section class="panel">
+  <h2>05｜实时结果：所有因素共同决定本次扣分</h2>
+  <p class="sub">以下结果由上方唯一公式直接计算。修改任意参数、Token数量、Token单价或工具用量，结果立即刷新。</p>
+  <div class="result-grid">
+    <div class="result"><div class="rlabel">模型Token原始成本</div><div class="value" id="rawModelCost">¥0.0360</div><div class="desc">未乘采购倍率A</div></div>
+    <div class="result"><div class="rlabel">调整后的模型成本</div><div class="value" id="modelCost">¥0.0360</div><div class="desc">模型原始成本 × A</div></div>
+    <div class="result"><div class="rlabel">工具调用成本</div><div class="value" id="toolCost">¥0.0000</div><div class="desc">工具用量 × 工具单价</div></div>
+    <div class="result blue"><div class="rlabel">模型与工具直接成本合计</div><div class="value" id="directCost">¥0.0360</div><div class="desc">进入总公式的大括号部分</div></div>
+  </div>
+  <div class="calc-flow">
+    <div class="flow"><div class="num">STEP 01</div><b>计算资源成本</b><span id="step1">模型成本 + 工具成本</span></div>
+    <div class="flow"><div class="num">STEP 02</div><b>计算收费换算倍率</b><span id="step2">M×(1+o) ÷ [p×f×(1−g)]</span></div>
+    <div class="flow"><div class="num">STEP 03</div><b>成本 × 收费倍率</b><span id="step3">直接成本 × 收费倍率</span></div>
+    <div class="flow"><div class="num">STEP 04</div><b>保留两位小数</b><span id="step4">得到最终任务扣分</span></div>
+  </div>
+  <div class="result-grid" style="margin-top:12px">
+    <div class="result"><div class="rlabel">公式左侧｜收费换算倍率</div><div class="value" id="multiplier">164.3836</div><div class="desc">每1元直接成本对应的积分倍率（模型部分还乘A）</div></div>
+    <div class="result"><div class="rlabel">运营成本预留</div><div class="value" id="opsCost">¥0.0072</div><div class="desc">直接成本 × o</div></div>
+    <div class="result"><div class="rlabel">本次任务收入（按扣分反算）</div><div class="value" id="taskRevenue">¥0.1080</div><div class="desc">最终扣分 × p × f</div></div>
+    <div class="result"><div class="rlabel">预计毛利率</div><div class="value" id="actualMargin">60.00%</div><div class="desc">收入扣除直接成本和运营预留后计算</div></div>
+  </div>
+  <div class="result primary" style="margin-top:12px;padding:18px">
+    <div class="rlabel">本次任务最终应扣积分</div>
+    <div class="value" id="finalPoints">5.92 积分</div>
+    <div class="desc" id="finalExplain">根据本次模型与工具实际用量，按统一公式计算。</div>
+  </div>
+  <div style="margin-top:14px">
+    <b style="font-size:14px">把当前参数代入总公式</b>
+    <div class="substitution" id="formulaSub" style="margin-top:8px">正在计算……</div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>06｜每个因素究竟怎样影响最终结果？</h2>
+  <p class="sub">下面说的是其他条件不变时，单独调整某一因素的影响方向。实际演示时，所有因素会一起参与计算。</p>
+  <div class="table-wrap">
+    <table class="impact-table" style="min-width:650px">
+      <thead><tr><th>影响因素</th><th>数值调高时</th><th>原因</th></tr></thead>
+      <tbody>
+        <tr><td><b>Token数量 T</b></td><td class="impact-up">扣分增加</td><td>模型处理量增加，模型成本上升。</td></tr>
+        <tr><td><b>Token单价 P</b></td><td class="impact-up">扣分增加</td><td>同样数量的Token，采购成本更高。</td></tr>
+        <tr><td><b>工具用量 Q</b></td><td class="impact-up">扣分增加</td><td>调用次数、识别页数等增加，工具成本上升。</td></tr>
+        <tr><td><b>工具单价 C</b></td><td class="impact-up">扣分增加</td><td>同样工具用量对应的实际成本更高。</td></tr>
+        <tr><td><b>模型采购倍率 A</b></td><td class="impact-up">模型部分扣分增加</td><td>只放大模型Token成本，不放大工具成本。</td></tr>
+        <tr><td><b>运营附加率 o</b></td><td class="impact-up">扣分增加</td><td>需要预留更多运营成本。</td></tr>
+        <tr><td><b>目标毛利率 g</b></td><td class="impact-up">扣分增加</td><td>要求收入中留下更多毛利，收费需要提高。</td></tr>
+        <tr><td><b>全局收费系数 M</b></td><td class="impact-up">扣分增加</td><td>对整项任务统一提高收费力度。</td></tr>
+        <tr><td><b>每积分实际收入 p</b></td><td class="impact-down">扣分减少</td><td>每扣1积分能取得更多收入，覆盖同样成本所需积分更少。</td></tr>
+        <tr><td><b>付费积分占比 f</b></td><td class="impact-down">扣分减少</td><td>每次消耗积分中，付费积分比例越高，对应收入越多。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="explain-grid" style="margin-top:12px">
+    <div class="explain"><b>为什么 p 和 f 在分母？</b><p>因为每积分能带来的实际收入越高，覆盖同样的模型和工具成本，就不需要扣那么多积分，所以它们越大，最终扣分越少。</p></div>
+    <div class="explain"><b>为什么 g 和 o 在分母/分子？</b><p>目标毛利率越高，收费需要越高，所以分母中的(1−g)越小；运营附加率越高，需要预留的成本越多，所以分子中的(1+o)越大。</p></div>
+    <div class="explain"><b>为什么 A 只乘模型成本？</b><p>A代表模型采购成本调整。Search、OCR等工具按各自供应商账单计算，不应重复乘模型采购倍率。</p></div>
+    <div class="explain"><b>M究竟调整什么？</b><p>M是最后的全局收费调节。M=1不额外调整；M=1.1时，在其他条件不变的情况下，整项任务扣分增加10%。</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>07｜演示时可以这样解释</h2>
+  <div class="explain-grid">
+    <div class="explain"><b>第一层：先算AI这次实际花了多少钱</b><p>Flash、Pro分别统计输入、缓存输入和输出Token；Search、OCR等工具按真实用量计费。把模型成本和工具成本加起来。</p></div>
+    <div class="explain"><b>第二层：再看公司希望怎样收费</b><p>公司每积分实际收入p、付费积分占比、目标毛利率、运营附加率和全局收费系数，一起决定每1元成本需要换成多少积分。p不是用户购买积分时看到的标称售价。</p></div>
+    <div class="explain"><b>第三层：两部分相乘</b><p>实际资源成本 × 收费换算倍率 = 本次任务应扣积分。最后按产品规则保留两位小数。</p></div>
+    <div class="explain"><b>最重要的一句话</b><p>不是一个按钮固定扣多少积分，而是看这次任务实际调用了什么模型、用了多少Token、调用了多少工具，再由同一条公式算出积分。</p></div>
+  </div>
+</section>
+
+<div class="foot">演示口径说明：默认示例沿用Flash未缓存输入2元/百万Token、输出8元/百万Token，以及10,000输入Token、2,000输出Token。其他模型和工具价格须替换为已确认的供应商报价。当前未计云端运行费用。计算结果为商业化测算模型，不等于供应商最终账单。</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>{const e=$(id);const x=e?Number(e.value):0;return Number.isFinite(x)&&x>0?x:0};
+const fmt=(x,d=4)=>Number(x||0).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const yuan=x=>'¥'+fmt(x,4);
+const put=(id,s)=>{const e=$(id);if(e)e.textContent=s};
+const tokenRows=[
+ ['flashInT','flashInP','flashInC','Flash未缓存输入'],
+ ['flashCacheT','flashCacheP','flashCacheC','Flash缓存输入'],
+ ['flashOutT','flashOutP','flashOutC','Flash输出'],
+ ['proInT','proInP','proInC','Pro未缓存输入'],
+ ['proCacheT','proCacheP','proCacheC','Pro缓存输入'],
+ ['proOutT','proOutP','proOutC','Pro输出']
+];
+const toolRows=[
+ ['searchQ','searchP','searchC','Search'],
+ ['fetchQ','fetchP','fetchC','Fetch'],
+ ['ocrQ','ocrP','ocrC','OCR'],
+ ['asrQ','asrP','asrC','ASR'],
+ ['ttsQ','ttsP','ttsC','TTS']
+];
+function calc(){
+ const p=val('p'),f=val('f'),g=val('g')/100,o=val('o')/100,A=val('A'),M=val('M');
+ const warning=[];
+ if(p<=0)warning.push('p必须大于0');
+ if(f<=0||f>1)warning.push('f必须大于0且不超过1');
+ if(g<0||g>=1)warning.push('g必须在0%到100%之间（不含100%）');
+ if(A<=0)warning.push('A必须大于0');
+ if(M<=0)warning.push('M必须大于0');
+ if(o<0)warning.push('o不能小于0');
+ put('paramWarning',warning.length?warning.join('；'):'');
+ $('paramWarning').style.display=warning.length?'block':'none';
+ const valid=!warning.length;
+
+ let tokenCost=0,totalTokens=0,weightedPrice=0,tokenMissing=[];
+ const tokenLines=[];
+ tokenRows.forEach(([qid,pid,cid,label])=>{
+  const q=val(qid),price=val(pid),cost=q*price/1000000;
+  tokenCost+=cost;totalTokens+=q;weightedPrice+=q*price;
+  put(cid,yuan(cost));
+  if(q>0&&price<=0)tokenMissing.push(label);
+  if(q>0)tokenLines.push(`${label} ${fmt(q,0)}×${fmt(price,3)}÷1,000,000`);
+ });
+ put('tokenWarning',tokenMissing.length?'以下Token用量大于0但未填写单价：'+tokenMissing.join('、')+'。请补充供应商报价，否则模型成本和扣分会被低估。':'');
+ $('tokenWarning').style.display=tokenMissing.length?'block':'none';
+
+ let toolCost=0,toolMissing=[];
+ const toolLines=[];
+ toolRows.forEach(([qid,pid,cid,label])=>{
+  const q=val(qid),price=val(pid),cost=q*price;
+  toolCost+=cost;put(cid,yuan(cost));
+  if(q>0&&price<=0)toolMissing.push(label);
+  if(q>0)toolLines.push(`${label} ${fmt(q,2)}×${fmt(price,4)}`);
+ });
+ put('toolWarning',toolMissing.length?'以下工具用量大于0但未填写单价：'+toolMissing.join('、')+'。请补充价格，否则工具成本和扣分会被低估。':'');
+ $('toolWarning').style.display=toolMissing.length?'block':'none';
+
+ const adjustedModel=tokenCost*A;
+ const direct=adjustedModel+toolCost;
+ const multiplier=valid?M*(1+o)/(p*f*(1-g)):0;
+ const points=direct*multiplier;
+ const rounded=Math.round((points+Number.EPSILON)*100)/100;
+ const ops=direct*o;
+ const revenue=rounded*p*f;
+ const gross=revenue-direct-ops;
+ const margin=revenue>0?gross/revenue:0;
+
+ put('rawModelCost',yuan(tokenCost));
+ put('modelCost',yuan(adjustedModel));
+ put('toolCost',yuan(toolCost));
+ put('directCost',yuan(direct));
+ put('multiplier',valid?fmt(multiplier,4):'参数有误');
+ put('opsCost',yuan(ops));
+ put('taskRevenue',yuan(revenue));
+ put('actualMargin',valid?fmt(margin*100,2)+'%':'—');
+ put('finalPoints',valid?fmt(rounded,2)+' 积分':'请检查参数');
+ put('finalExplain',valid?`未四舍五入：${fmt(points,6)}积分；最终按两位小数显示。模型成本${yuan(adjustedModel)}，工具成本${yuan(toolCost)}。`:'请先修正上方参数。');
+
+ put('step1',`${yuan(adjustedModel)} 模型 + ${yuan(toolCost)} 工具 = ${yuan(direct)}`);
+ put('step2',`[${fmt(M,3)}×(1+${fmt(o*100,2)}%)] ÷ [${fmt(p,5)}×${fmt(f,3)}×(1−${fmt(g*100,2)}%)] = ${valid?fmt(multiplier,4):'—'}`);
+ put('step3',`${yuan(direct)} × ${valid?fmt(multiplier,4):'—'} = ${valid?fmt(points,6)+'积分':'—'}`);
+ put('step4',`${valid?fmt(points,6):'—'} → ${valid?fmt(rounded,2)+'积分':'—'}`);
+
+ const modelExpr=tokenLines.length?tokenLines.join(' + '):'0';
+ const toolExpr=toolLines.length?toolLines.join(' + '):'0';
+ put('formulaSub',valid
+  ? `<strong>代入公式：</strong><br>I任务 = [${fmt(M,3)} × (1 + ${fmt(o*100,2)}%)] ÷ [${fmt(p,5)} × ${fmt(f,3)} × (1 − ${fmt(g*100,2)}%)] × { ${fmt(A,3)} × [${modelExpr}] + [${toolExpr}] }<br><strong>先算成本：</strong>模型原始成本 ${yuan(tokenCost)} × A=${fmt(A,3)} → ${yuan(adjustedModel)}；工具成本 ${yuan(toolCost)}；合计 ${yuan(direct)}。<br><strong>再算积分：</strong>${yuan(direct)} × ${fmt(multiplier,4)} = ${fmt(points,6)} → <strong>${fmt(rounded,2)}积分</strong>。`
+  : '请修正经营参数后查看完整代入过程。');
+
+ const pay=val('payAmount'),face=val('facePrice'),buy=face>0?pay/face:0;
+ const oneYuanBuy=face>0?1/face:0;
+ const realization=face>0&&p>0?p/face:0;
+ put('purchasePoints',fmt(buy,2)+'积分');
+ put('purchaseCalc',`${fmt(pay,2)}元 ÷ ${fmt(face,4)}元/积分 = ${fmt(buy,2)}积分`);
+ put('onePointPrice',face>0?'¥'+fmt(face,4):'请填写售价');
+ put('onePointEquation',face>0?`1积分 × ¥${fmt(face,4)}/积分 = ¥${fmt(face,4)}`:'请填写大于0的积分标称售价');
+ put('pointsPerYuan',face>0?fmt(oneYuanBuy,2)+'积分':'无法计算');
+ put('oneYuanEquation',face>0?`¥1 ÷ ¥${fmt(face,4)}/积分 = ${fmt(oneYuanBuy,2)}积分`:'请填写大于0的积分标称售价');
+ put('actualRevenuePerPoint',p>0?'¥'+fmt(p,5):'请填写p');
+ put('actualRevenueEquation',p>0?`主公式中的 p = ¥${fmt(p,5)}/积分；这是公司内部收入核算值`:'请在上方填写每积分实际收入p');
+ put('faceVsActual',face>0&&p>0?`用户买1积分支付¥${fmt(face,4)}；公司内部按每消耗1积分实际收入¥${fmt(p,5)}核算。`:'请填写积分标称售价和每积分实际收入p。');
+ put('realizationRate',face>0&&p>0?fmt(realization*100,2)+'%':'—');
+}
+document.querySelectorAll('input').forEach(el=>{el.addEventListener('input',calc);el.addEventListener('change',calc)});
+calc();
+</script>
+</body>
+</html>
