@@ -99,6 +99,23 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
 @media(max-width:900px){.conversion-grid{grid-template-columns:1fr 1fr}.conversion-card.internal{grid-column:1/-1}}
 @media(max-width:620px){.conversion-grid{grid-template-columns:1fr}.conversion-card.internal{grid-column:auto}.conversion-number{font-size:26px}}
 
+
+.tax-box{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fbfcfd}
+.tax-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tax-title{font-size:14px;font-weight:750;color:var(--ink)}
+.tax-switch{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:700;cursor:pointer}
+.tax-switch input{width:18px;height:18px;accent-color:var(--blue);cursor:pointer}
+.tax-status{font-size:12px;color:var(--muted);margin-top:8px}
+.tax-settings{display:none;grid-template-columns:minmax(160px,260px) 1fr;gap:12px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.tax-settings.active{display:grid}
+.tax-rate-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.tax-rate-field input{width:100%;border:1px solid #c5d0d8;border-radius:7px;background:#fffdf5;padding:9px 10px;font-size:16px;font-weight:650;color:#20384d}
+.tax-presets{display:flex;gap:7px;flex-wrap:wrap}
+.tax-presets button{border:1px solid #cbd7df;background:#fff;border-radius:7px;padding:8px 11px;color:#40596b;font-size:12px;cursor:pointer}
+.tax-presets button:hover{border-color:var(--blue);background:var(--blue2)}
+.tax-result{font-size:12px;color:var(--blue);font-weight:650;margin-top:9px}
+@media(max-width:620px){.tax-settings{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -180,6 +197,32 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
       <span class="diff-note">计算方式：每积分实际收入 p ÷ 1积分标称售价。该比例随上方 p 或标称售价变化。</span>
     </div>
   </div>
+  <div class="tax-box">
+    <div class="tax-head">
+      <div class="tax-title">税率计算</div>
+      <label class="tax-switch" for="taxEnabled">
+        <input id="taxEnabled" type="checkbox">
+        <span>启用税率计算</span>
+      </label>
+    </div>
+    <div class="tax-status" id="taxStatus">当前：关闭。主公式直接使用 p 输入值，不进行税率换算。</div>
+    <div class="tax-settings" id="taxSettings">
+      <div class="tax-rate-field">
+        <label for="taxRate">税率（%）</label>
+        <input id="taxRate" type="number" min="0" max="100" step="0.1" value="0">
+      </div>
+      <div>
+        <div class="tax-presets">
+          <button type="button" data-tax-rate="0">0%</button>
+          <button type="button" data-tax-rate="6">6%</button>
+          <button type="button" data-tax-rate="13">13%</button>
+        </div>
+        <div class="smallnote">开启后，按“不含税实际收入 = p输入值 ÷ (1 + 税率)”计算，并将换算后的数值作为主公式中的 p。</div>
+      </div>
+    </div>
+    <div class="tax-result" id="taxResult">当前税率计算未启用，p = 输入值。</div>
+  </div>
+
   <div class="smallnote"><strong>请记住：</strong>用户充值时，1元能买多少积分，只按“1元 ÷ 积分标称售价”计算；任务执行时，扣多少积分由上方唯一核心公式计算，公式中的 p 使用公司每积分实际收入。不能拿 p 直接计算用户充值到账积分。</div>
 </section>
 
@@ -188,9 +231,9 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
   <p class="sub">这些参数不是各算各的，而是共同组成公式左侧的收费换算倍率。</p>
   <div class="grid">
     <div class="field">
-      <label>p｜每积分实际收入 <span class="unit">（元/积分）</span></label>
+      <label>p｜每积分收入输入值 <span class="unit">（元/积分）</span></label>
       <input id="p" type="number" min="0.000001" step="0.00001" value="0.01825">
-      <div class="hint">公司每消耗1积分，实际能确认多少收入。收入越高，同样成本所需扣分越少。</div>
+      <div class="hint" id="pHint">税率关闭时，这个数直接作为主公式中的 p。开启税率后，系统按税率换算为不含税收入再进入公式。</div>
     </div>
     <div class="field">
       <label>f｜付费积分占比 <span class="unit">（0–1）</span></label>
@@ -355,9 +398,14 @@ const toolRows=[
  ['ttsQ','ttsP','ttsC','TTS']
 ];
 function calc(){
- const p=val('p'),f=val('f'),g=val('g')/100,o=val('o')/100,A=val('A'),M=val('M');
+ const pInput=val('p');
+ const taxEnabled=$('taxEnabled').checked;
+ const taxRate=val('taxRate')/100;
+ const p=taxEnabled ? pInput/(1+taxRate) : pInput;
+ const f=val('f'),g=val('g')/100,o=val('o')/100,A=val('A'),M=val('M');
  const warning=[];
- if(p<=0)warning.push('p必须大于0');
+ if(pInput<=0)warning.push('p输入值必须大于0');
+ if(taxEnabled && (taxRate<0 || taxRate>1))warning.push('税率必须在0%到100%之间');
  if(f<=0||f>1)warning.push('f必须大于0且不超过1');
  if(g<0||g>=1)warning.push('g必须在0%到100%之间（不含100%）');
  if(A<=0)warning.push('A必须大于0');
@@ -366,6 +414,18 @@ function calc(){
  put('paramWarning',warning.length?warning.join('；'):'');
  $('paramWarning').style.display=warning.length?'block':'none';
  const valid=!warning.length;
+
+ const taxSettings=$('taxSettings');
+ taxSettings.classList.toggle('active',taxEnabled);
+ put('taxStatus',taxEnabled
+   ? `当前：已开启。税率为 ${fmt(taxRate*100,2)}%，系统会先将 p 输入值换算为不含税实际收入，再用于主公式。`
+   : '当前：关闭。主公式直接使用 p 输入值，不进行税率换算。');
+ put('taxResult',taxEnabled
+   ? `不含税实际收入 p = ${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分`
+   : `税率计算未启用：主公式中的 p = ¥${fmt(p,5)}/积分`);
+ put('pHint',taxEnabled
+   ? '税率已开启：此处填写含税的每积分收入输入值，系统会除以（1+税率），将不含税收入作为主公式中的 p。'
+   : '税率关闭：此处填写的数值直接作为主公式中的 p，不进行税率换算。');
 
  let tokenCost=0,totalTokens=0,weightedPrice=0,tokenMissing=[];
  const tokenLines=[];
@@ -432,11 +492,26 @@ function calc(){
  put('pointsPerYuan',face>0?fmt(oneYuanBuy,2)+'积分':'无法计算');
  put('oneYuanEquation',face>0?`¥1 ÷ ¥${fmt(face,4)}/积分 = ${fmt(oneYuanBuy,2)}积分`:'请填写大于0的积分标称售价');
  put('actualRevenuePerPoint',p>0?'¥'+fmt(p,5):'请填写p');
- put('actualRevenueEquation',p>0?`主公式中的 p = ¥${fmt(p,5)}/积分；这是公司内部收入核算值`:'请在上方填写每积分实际收入p');
- put('faceVsActual',face>0&&p>0?`用户买1积分支付¥${fmt(face,4)}；公司内部按每消耗1积分实际收入¥${fmt(p,5)}核算。`:'请填写积分标称售价和每积分实际收入p。');
+ put('actualRevenueEquation',p>0
+   ? (taxEnabled
+      ? `主公式中的 p = ¥${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分（不含税）`
+      : `税率关闭，主公式中的 p 直接采用输入值：¥${fmt(p,5)}/积分`)
+   : '请在上方填写每积分收入输入值');
+ put('faceVsActual',face>0&&p>0
+   ? (taxEnabled
+      ? `用户买1积分支付¥${fmt(face,4)}；税率计算开启后，公司内部按不含税实际收入¥${fmt(p,5)}/积分核算。`
+      : `用户买1积分支付¥${fmt(face,4)}；税率计算关闭，公司内部直接按输入的实际收入¥${fmt(p,5)}/积分核算。`)
+   : '请填写积分标称售价和每积分收入输入值。');
  put('realizationRate',face>0&&p>0?fmt(realization*100,2)+'%':'—');
 }
 document.querySelectorAll('input').forEach(el=>{el.addEventListener('input',calc);el.addEventListener('change',calc)});
+document.querySelectorAll('[data-tax-rate]').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+   $('taxRate').value=btn.dataset.taxRate;
+   $('taxEnabled').checked=true;
+   calc();
+ });
+});
 calc();
 </script>
 </body>
