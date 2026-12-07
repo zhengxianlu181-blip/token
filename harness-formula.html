@@ -144,7 +144,7 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
 
 <section class="panel">
   <h2>01｜积分和人民币怎么换算？</h2>
-  <p class="sub">这一部分把用户购买时看到的价格，和公司内部核算任务收入时使用的实际收入分开展示。两者有关联，但不是同一个数。</p>
+  <p class="sub">用户购买价格与公司内部收入默认统一为¥0.0200/积分。下方税率默认关闭；开启后只调整公司内部核算收入，不改变用户购买价格和1元可购买的积分数量。</p>
 
   <div class="purchase">
     <div class="field">
@@ -182,30 +182,30 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
     <div class="conversion-card internal">
       <div class="conversion-kicker">公司内部收入核算口径</div>
       <div class="conversion-label">每消耗1积分，公司实际收入</div>
-      <div class="conversion-number" id="actualRevenuePerPoint">¥0.01825</div>
-      <div class="conversion-desc">这个数就是主公式中的 p。用于计算任务扣分，不是用户购买积分的售价。</div>
+      <div class="conversion-number" id="actualRevenuePerPoint">¥0.02000</div>
+      <div class="conversion-desc">税率关闭时与用户每积分购买价格一致；开启税率后按不含税口径换算，结果作为主公式中的 p。</div>
       <div class="conversion-equation" id="actualRevenueEquation">p = 每消耗1积分，公司实际确认的收入</div>
     </div>
   </div>
 
   <div class="conversion-explain">
-    <b>为什么会出现两个人民币金额？</b>
-    <p><strong id="faceVsActual">用户买1积分支付¥0.0200；公司内部按每消耗1积分实际收入¥0.01825核算。</strong>标称售价是用户购买时的价格；p是公司考虑折扣、赠送积分及收入分摊后，内部用于任务计费的实际收入。两者不能混用。</p>
+    <b>公司内部收入什么时候会与用户购买价格不同？</b>
+    <p><strong id="faceVsActual">用户买1积分支付¥0.0200；税率关闭时，公司内部每消耗1积分也按¥0.0200核算。</strong>开启税率后，只将公司内部收入换算为不含税金额并作为主公式中的 p；用户购买价格和1元购买积分数不变。</p>
     <div class="conversion-diff">
       <span>当前实际收入实现比例</span>
-      <strong id="realizationRate">91.25%</strong>
-      <span class="diff-note">计算方式：每积分实际收入 p ÷ 1积分标称售价。该比例随上方 p 或标称售价变化。</span>
+      <strong id="realizationRate">100.00%</strong>
+      <span class="diff-note">计算方式：公司内部每积分收入 ÷ 用户每积分购买价格。税率关闭时为100%；开启后随税率变化。</span>
     </div>
   </div>
   <div class="tax-box">
     <div class="tax-head">
-      <div class="tax-title">税率计算</div>
+      <div class="tax-title">公司内部收入税率调整</div>
       <label class="tax-switch" for="taxEnabled">
         <input id="taxEnabled" type="checkbox">
         <span>启用税率计算</span>
       </label>
     </div>
-    <div class="tax-status" id="taxStatus">当前：关闭。主公式直接使用 p 输入值，不进行税率换算。</div>
+    <div class="tax-status" id="taxStatus">当前：关闭。公司内部每积分收入与用户购买价格一致，均为¥0.0200；主公式直接使用该金额。</div>
     <div class="tax-settings" id="taxSettings">
       <div class="tax-rate-field">
         <label for="taxRate">税率（%）</label>
@@ -217,10 +217,10 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
           <button type="button" data-tax-rate="6">6%</button>
           <button type="button" data-tax-rate="13">13%</button>
         </div>
-        <div class="smallnote">开启后，按“不含税实际收入 = p输入值 ÷ (1 + 税率)”计算，并将换算后的数值作为主公式中的 p。</div>
+        <div class="smallnote">开启后，按“公司内部每积分收入 = 用户每积分购买价格 ÷ (1 + 税率)”计算；只调整公司内部收入，用户购买价格及1元购买积分数保持不变。</div>
       </div>
     </div>
-    <div class="tax-result" id="taxResult">当前税率计算未启用，p = 输入值。</div>
+    <div class="tax-result" id="taxResult">税率关闭：公司内部每积分收入 = 用户每积分购买价格 = ¥0.02000/积分。</div>
   </div>
 
   <div class="smallnote"><strong>请记住：</strong>用户充值时，1元能买多少积分，只按“1元 ÷ 积分标称售价”计算；任务执行时，扣多少积分由上方唯一核心公式计算，公式中的 p 使用公司每积分实际收入。不能拿 p 直接计算用户充值到账积分。</div>
@@ -231,9 +231,9 @@ td.cost{font-weight:700;color:var(--blue);white-space:nowrap}
   <p class="sub">这些参数不是各算各的，而是共同组成公式左侧的收费换算倍率。</p>
   <div class="grid">
     <div class="field">
-      <label>p｜每积分收入输入值 <span class="unit">（元/积分）</span></label>
-      <input id="p" type="number" min="0.000001" step="0.00001" value="0.01825">
-      <div class="hint" id="pHint">税率关闭时，这个数直接作为主公式中的 p。开启税率后，系统按税率换算为不含税收入再进入公式。</div>
+      <label>p计算起点｜用户每积分购买价格 <span class="unit">（元/积分）</span></label>
+      <input id="p" type="number" min="0.000001" step="0.00001" value="0.0200" readonly>
+      <div class="hint" id="pHint">自动同步上方用户每积分购买价格；税率关闭时，主公式中的p与其一致；开启税率后，仅公司内部收入按不含税口径换算。</div>
     </div>
     <div class="field">
       <label>f｜付费积分占比 <span class="unit">（0–1）</span></label>
@@ -398,13 +398,14 @@ const toolRows=[
  ['ttsQ','ttsP','ttsC','TTS']
 ];
 function calc(){
- const pInput=val('p');
+ const pInput=val('facePrice');
+ $('p').value=pInput.toFixed(4);
  const taxEnabled=$('taxEnabled').checked;
  const taxRate=val('taxRate')/100;
  const p=taxEnabled ? pInput/(1+taxRate) : pInput;
  const f=val('f'),g=val('g')/100,o=val('o')/100,A=val('A'),M=val('M');
  const warning=[];
- if(pInput<=0)warning.push('p输入值必须大于0');
+ if(pInput<=0)warning.push('用户每积分购买价格必须大于0');
  if(taxEnabled && (taxRate<0 || taxRate>1))warning.push('税率必须在0%到100%之间');
  if(f<=0||f>1)warning.push('f必须大于0且不超过1');
  if(g<0||g>=1)warning.push('g必须在0%到100%之间（不含100%）');
@@ -418,14 +419,14 @@ function calc(){
  const taxSettings=$('taxSettings');
  taxSettings.classList.toggle('active',taxEnabled);
  put('taxStatus',taxEnabled
-   ? `当前：已开启。税率为 ${fmt(taxRate*100,2)}%，系统会先将 p 输入值换算为不含税实际收入，再用于主公式。`
-   : '当前：关闭。主公式直接使用 p 输入值，不进行税率换算。');
+   ? `当前：已开启。税率为 ${fmt(taxRate*100,2)}%，仅将公司内部每积分收入换算为不含税金额；用户购买价格和1元购买积分数不变。`
+   : '当前：关闭。公司内部每积分收入与用户购买价格一致，主公式直接使用该金额。');
  put('taxResult',taxEnabled
-   ? `不含税实际收入 p = ${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分`
-   : `税率计算未启用：主公式中的 p = ¥${fmt(p,5)}/积分`);
+   ? `公司内部不含税收入 p = 用户每积分购买价格 ¥${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分；用户购买价格不变。`
+   : `税率关闭：公司内部每积分收入与用户每积分购买价格一致，均为¥${fmt(p,5)}/积分。`);
  put('pHint',taxEnabled
-   ? '税率已开启：此处填写含税的每积分收入输入值，系统会除以（1+税率），将不含税收入作为主公式中的 p。'
-   : '税率关闭：此处填写的数值直接作为主公式中的 p，不进行税率换算。');
+   ? '税率已开启：系统自动读取用户每积分购买价格，并按（1+税率）换算为公司内部不含税收入，作为主公式中的 p。用户购买价格不变。'
+   : '税率关闭：公司内部每积分收入直接采用用户每积分购买价格，作为主公式中的 p。');
 
  let tokenCost=0,totalTokens=0,weightedPrice=0,tokenMissing=[];
  const tokenLines=[];
@@ -494,13 +495,13 @@ function calc(){
  put('actualRevenuePerPoint',p>0?'¥'+fmt(p,5):'请填写p');
  put('actualRevenueEquation',p>0
    ? (taxEnabled
-      ? `主公式中的 p = ¥${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分（不含税）`
-      : `税率关闭，主公式中的 p 直接采用输入值：¥${fmt(p,5)}/积分`)
+      ? `主公式中的 p = 用户每积分购买价格 ¥${fmt(pInput,5)} ÷ (1 + ${fmt(taxRate*100,2)}%) = ¥${fmt(p,5)}/积分（公司内部不含税收入）`
+      : `税率关闭，主公式中的 p 与用户每积分购买价格一致：¥${fmt(p,5)}/积分`)
    : '请在上方填写每积分收入输入值');
  put('faceVsActual',face>0&&p>0
    ? (taxEnabled
-      ? `用户买1积分支付¥${fmt(face,4)}；税率计算开启后，公司内部按不含税实际收入¥${fmt(p,5)}/积分核算。`
-      : `用户买1积分支付¥${fmt(face,4)}；税率计算关闭，公司内部直接按输入的实际收入¥${fmt(p,5)}/积分核算。`)
+      ? `用户买1积分支付¥${fmt(face,4)}；税率开启后，公司内部按不含税收入¥${fmt(p,5)}/积分核算，用户购买价格不变。`
+      : `用户买1积分支付¥${fmt(face,4)}；税率关闭，公司内部每积分收入也为¥${fmt(p,5)}。`)
    : '请填写积分标称售价和每积分收入输入值。');
  put('realizationRate',face>0&&p>0?fmt(realization*100,2)+'%':'—');
 }
